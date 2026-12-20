@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VH – Podcasttest</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f4f8;color:#203040;font:18px Arial,sans-serif}main{max-width:760px;margin:auto;padding:20px}h1{text-align:center;margin:10px 0 24px}h2{font-size:20px;margin-top:0}section{background:white;border:1px solid #d5e0e6;border-radius:18px;padding:18px;margin:12px 0}button,input,select{font:inherit}button{border:0;border-radius:14px;padding:16px;background:#dce8ee;color:#203040;cursor:pointer;min-height:54px;width:100%;font-weight:bold}button.primary{background:#356e60;color:white}button:disabled{opacity:.55}label{display:block;margin:12px 0}input,select{width:100%;padding:12px;border:1px solid #aebdc5;border-radius:9px;background:white}audio{display:block;width:100%;margin-top:12px}p{line-height:1.45}#status,#audioStatus{min-height:24px;overflow-wrap:anywhere;font-size:15px}#episodeName{font-weight:bold;overflow-wrap:anywhere}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}small{color:#526778}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2260a0;outline-offset:2px}
+</style></head>
+<body><main><h1>🎙️ Podcasttest</h1>
+<section><h2>1. Test direkte lyd</h2><p>Genstart – Nyt år, nyt arbejdsliv</p><button class="primary" id="direct">▶ Afspil testafsnit</button>
+<details><summary style="margin-top:12px;cursor:pointer">Test en anden lydadresse</summary><label>Direkte HTTPS-lydadresse<input id="directUrl" type="url" placeholder="https://..."></label><button id="custom">Afspil lydadresse</button></details></section>
+<section><h2>2. Test automatisk afsnitsliste</h2><label>Podcast<select id="feed"><option value="https://api.dr.dk/podcasts/v1/feeds/genstart.xml?format=podcast">Genstart (DR)</option><option value="https://api.dr.dk/podcasts/v1/feeds/kampen-om-historien-3.xml?format=podcast">Kampen om historien (DR)</option><option value="https://api.dr.dk/podcasts/v1/feeds/brinkmanns-briks.xml?format=podcast">Brinkmanns briks (DR)</option><option value="https://www.omnycontent.com/d/playlist/414edbb4-4b91-4960-8650-ad4000dbc027/1ea4b534-d8fa-4976-a620-ad4800e69157/3f3433ec-8d39-4501-b0b8-ad4800e69161/podcast.rss">Ingen dumme spørgsmål</option><option value="">Anden RSS-adresse</option></select></label><label id="customFeedRow" hidden>RSS-adresse<input id="customFeed" type="url" placeholder="https://..."></label><button id="load">Hent afsnit</button><p id="status" role="status">Vælg en podcast, og hent afsnit.</p><div id="episodes" hidden><label>Afsnit<select id="episode"></select></label><button class="primary" id="play">▶ Afspil valgt afsnit</button><label><input id="nextAuto" type="checkbox" style="width:auto"> Afspil næste afsnit automatisk</label></div></section>
+<section><h2>Afspiller</h2><p id="episodeName">Intet afsnit valgt</p><audio id="audio" controls preload="none"></audio><button id="stop" style="margin-top:12px">■ Stop</button><p id="audioStatus" role="status">Klar til test.</p></section>
+<small>Teknisk testside. Lyd hentes fra podcastudbyderens server. Ingen lydfiler kopieres til portalen.</small></main>
+<script>
+const $=id=>document.getElementById(id);
+const audio=$('audio'), direct='https://api.dr.dk/podcasts/v1/assets/urn%3Adr%3Apodcast%3Aitem%3A11802660004/f2087f580bdd4187493b0f09fe44f4eb9029e7d165c366ae1a7260f4e1cc321b.mp3';
+let list=[],playingIndex=-1,requestId=0;
+function httpsUrl(value,base){try{const u=new URL(value,base);return u.protocol==='https:'?u.href:null}catch{return null}}
+function start(url,title,index=-1){const safe=httpsUrl(url);if(!safe){$('audioStatus').textContent='Angiv en gyldig HTTPS-adresse.';return}playingIndex=index;audio.pause();audio.src=safe;$('episodeName').textContent=title;$('audioStatus').textContent='Indlæser lyd…';audio.play().catch(e=>{if(e.name!=='AbortError')$('audioStatus').textContent='Kunne ikke starte: '+e.message+' Prøv afspillerens play-knap.'})}
+$('direct').onclick=()=>start(direct,'Genstart – Nyt år, nyt arbejdsliv');
+$('custom').onclick=()=>start($('directUrl').value.trim(),'Valgt lydadresse');
+$('feed').onchange=()=>{$('customFeedRow').hidden=!!$('feed').value};
+$('load').onclick=async()=>{const id=++requestId,url=httpsUrl($('feed').value||$('customFeed').value.trim());if(!url){$('status').textContent='Angiv en gyldig HTTPS RSS-adresse.';return}
+ $('load').disabled=true;$('episodes').hidden=true;$('status').textContent='Henter afsnit…';list=[];playingIndex=-1;
+ const c=new AbortController(),timeout=setTimeout(()=>c.abort(),15000);
+ try{const response=await fetch(url,{signal:c.signal,cache:'no-store',credentials:'omit'});if(!response.ok)throw Error('HTTP '+response.status);const xml=new DOMParser().parseFromString(await response.text(),'application/xml');if(xml.querySelector('parsererror'))throw Error('Ugyldig XML');
+ const items=[...xml.querySelectorAll('item')].map(item=>{const enclosure=[...item.querySelectorAll('enclosure')].find(e=>/^audio\//i.test(e.getAttribute('type')||'')||/\.(mp3|m4a|aac|ogg)(\?|$)/i.test(e.getAttribute('url')||''));return {url:httpsUrl(enclosure?.getAttribute('url')||'',response.url),title:item.querySelector('title')?.textContent?.trim()||'Afsnit',hasEnclosure:!!enclosure}}).filter(x=>x.url&&x.hasEnclosure).slice(0,40);
+ if(id!==requestId)return;if(!items.length)throw Error('Ingen åbne lydadresser fundet i RSS-feedet.');list=items;
+ $('episode').replaceChildren();list.forEach((v,i)=>{const o=document.createElement('option');o.value=i;o.textContent=v.title;$('episode').append(o)});
+ $('status').textContent='OK: '+list.length+' afsnit med lydadresse fundet.';$('episodes').hidden=false;
+ }catch(e){if(id===requestId)$('status').textContent='Kunne ikke hente afsnitslisten. '+(e.name==='AbortError'?'Tidsgrænse overskredet.':e.message)+ ' Hvis den direkte lydtest virker, kan årsagen være browserens CORS-regler eller feedets adgang.'}
+ finally{clearTimeout(timeout);if(id===requestId)$('load').disabled=false}};
+$('play').onclick=()=>{const i=Number($('episode').value),v=list[i];if(v)start(v.url,v.title,i)};
+audio.addEventListener('ended',()=>{if($('nextAuto').checked&&playingIndex>=0&&list[playingIndex+1]){const n=playingIndex+1;$('episode').value=n;start(list[n].url,list[n].title,n)}else $('audioStatus').textContent='Afsnittet er færdigt.'});
+audio.addEventListener('playing',()=>$('audioStatus').textContent='Afspiller lyd – test OK.');
+audio.addEventListener('waiting',()=>$('audioStatus').textContent='Venter på lyd…');
+audio.addEventListener('error',()=>$('audioStatus').textContent='Lyd kunne ikke afspilles. Fejlkode: '+(audio.error?.code||'ukendt')+'.');
+$('stop').onclick=()=>{audio.pause();audio.removeAttribute('src');audio.load();playingIndex=-1;$('episodeName').textContent='Intet afsnit valgt';$('audioStatus').textContent='Stoppet.'};
+</script></body></html>
