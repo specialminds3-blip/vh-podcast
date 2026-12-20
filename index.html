@@ -1,55 +1,202 @@
 <!doctype html>
-<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VH – Podcasttest 2</title>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f0f4f8">
+<title>Vores Hverdag – Podcast</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f0f4f8;color:#203040;font:18px Arial,sans-serif}main{max-width:760px;margin:auto;padding:20px}h1{text-align:center;margin:10px 0 24px}h2{font-size:20px;margin-top:0}section{background:white;border:1px solid #d5e0e6;border-radius:18px;padding:18px;margin:12px 0}button,input,select{font:inherit}button{border:0;border-radius:14px;padding:16px;background:#dce8ee;color:#203040;cursor:pointer;min-height:54px;width:100%;font-weight:bold}button.primary{background:#356e60;color:white}button:disabled{opacity:.55}label{display:block;margin:12px 0}input,select{width:100%;padding:12px;border:1px solid #aebdc5;border-radius:9px;background:white}audio{display:block;width:100%;margin-top:12px}p{line-height:1.45}#status,#audioStatus{min-height:24px;overflow-wrap:anywhere;font-size:15px}#episodeName{font-weight:bold;overflow-wrap:anywhere}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}small{color:#526778}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2260a0;outline-offset:2px}
-[hidden]{display:none!important}.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tiles button{color:white;min-height:110px;font-size:clamp(16px,4.2vw,24px);overflow-wrap:anywhere;line-height:1.2;padding:12px}.tiles button span{display:block;font-size:32px;margin-bottom:8px}.tiles button:last-child:nth-child(odd){grid-column:1/-1}.tiles button[aria-pressed=true]{outline:4px solid #203040;outline-offset:2px}.choice{font-weight:bold;font-size:21px;margin:12px 0}.sourceLink{color:#2469a8;display:block;margin:10px 0}.quiet{font-size:14px;color:#526778}summary{cursor:pointer;font-weight:bold}.diagnostic{margin-top:12px}
-</style></head>
-<body><main><h1 id="pageTitle">🎙️ Podcast</h1>
-<section><h2>Vælg en podcast</h2><div class="tiles" id="tiles"></div><p class="quiet">Tryk på en podcast for at hente dens afsnit.</p></section>
-<details class="diagnostic"><summary>Teknisk test af direkte lyd</summary><section><h2>Test direkte lyd</h2><p>Genstart – Nyt år, nyt arbejdsliv</p><button class="primary" id="direct">▶ Afspil testafsnit</button>
-<details><summary style="margin-top:12px;cursor:pointer">Test en anden lydadresse</summary><label>Direkte HTTPS-lydadresse<input id="directUrl" type="url" placeholder="https://..."></label><button id="custom">Afspil lydadresse</button></details></section></details>
-<section><h2 id="choiceTitle">Afsnit</h2><details id="moreFeeds"><summary>Andre podcasts og RSS-adresser</summary><label>Podcast<select id="feed"><option value="https://feeds.libsyn.com/351413/rss">Ældre Sagens Hjertesager</option><option value="https://brikforbrik.libsyn.com/rss">Vendepunktet</option><option value="https://7ac32e10-4726-43a4-a4e0-912cf317d61c.libsyn.com/rss">Bag forsiden (RSS-test)</option><option value="https://feed.podbean.com/kbhhistorier/feed.xml">Københavnerhistorier</option><option value="https://rss.libsyn.com/shows/478575/destinations/4066773.xml">Finder Henrik kærligheden</option><option value="https://api.dr.dk/podcasts/v1/feeds/genstart.xml?format=podcast">Genstart (DR)</option><option value="https://api.dr.dk/podcasts/v1/feeds/kampen-om-historien-3.xml?format=podcast">Kampen om historien (DR)</option><option value="https://api.dr.dk/podcasts/v1/feeds/brinkmanns-briks.xml?format=podcast">Brinkmanns briks (DR)</option><option value="https://www.omnycontent.com/d/playlist/414edbb4-4b91-4960-8650-ad4000dbc027/1ea4b534-d8fa-4976-a620-ad4800e69157/3f3433ec-8d39-4501-b0b8-ad4800e69161/podcast.rss">Ingen dumme spørgsmål</option><option value="">Anden RSS-adresse</option></select></label><label id="customFeedRow" hidden>RSS-adresse<input id="customFeed" type="url" placeholder="https://..."></label><button id="load">Hent afsnit</button></details><p id="status" role="status">Vælg en podcast ovenfor.</p><a id="sourceLink" class="sourceLink" hidden target="_blank" rel="noopener noreferrer">Se podcasten hos udgiveren</a><div id="episodes" hidden><label>Afsnit<select id="episode"></select></label><button class="primary" id="play">▶ Afspil valgt afsnit</button><label><input id="nextAuto" type="checkbox" style="width:auto"> Afspil næste afsnit automatisk</label></div></section>
-<section><h2>Afspiller</h2><p id="episodeName">Intet afsnit valgt</p><audio id="audio" controls preload="none"></audio><button id="stop" style="margin-top:12px">■ Stop</button><p id="audioStatus" role="status">Klar til test.</p></section>
-<small>VH podcasttest 2.1. Bemærk: RSS-adressen til Bag forsiden er endnu ikke bekræftet. Lyd hentes fra podcastudbyderens server. Ingen lydfiler kopieres til portalen.</small></main>
+*{box-sizing:border-box}[hidden]{display:none!important}
+:root{color-scheme:light;--bg:#f0f4f8;--text:#203040;--accent:#775845;--line:#d5e0e6}
+body{margin:0;background:var(--bg);color:var(--text);font:18px Arial,sans-serif}
+main{width:100%;max-width:950px;margin:auto;padding:12px 12px max(16px,env(safe-area-inset-bottom))}
+h1{font-size:clamp(23px,5vw,36px);margin:0;text-align:center;flex:1}
+h2{font-size:22px;margin:0 0 12px}
+.top{display:flex;align-items:center;gap:12px;min-height:56px;margin-bottom:12px}
+.logo{margin-left:auto;width:64px;height:56px;display:grid;place-items:center;flex:none;border:0;background:transparent;padding:0}
+.logo img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.logo span{font-size:24px;color:#356e60;font-weight:bold}
+.logo:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2469a8;outline-offset:3px}
+button,input,select{font:inherit}
+button{border:0;border-radius:12px;background:#dce8ee;color:var(--text);padding:14px;cursor:pointer;min-height:48px;font-weight:bold}
+button:disabled{opacity:.6;cursor:default}
+.primary{background:#356e60;color:#fff}.danger{color:#a32222}
+section.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tiles button{color:white;min-height:110px;font-size:clamp(17px,4.2vw,24px);overflow-wrap:anywhere;line-height:1.2;padding:12px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:9px}
+.tiles button span{font-size:34px}
+.tiles button[aria-pressed=true]{outline:4px solid #203040;outline-offset:2px}
+.tiles.count-1{grid-template-columns:1fr}.tiles.count-1 button{min-height:clamp(155px,40vh,330px);font-size:clamp(24px,6vw,36px)}.tiles.count-1 button span{font-size:52px}
+.tiles.last-wide button:last-child{grid-column:1/-1}
+@media(min-width:650px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.tiles.count-2{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles.count-1{grid-template-columns:1fr}.tiles.last-wide button:last-child{grid-column:auto}.tiles.wide-1 button:last-child{grid-column:1/-1}.tiles.wide-2 button:nth-last-child(-n+2){grid-column:auto}.tiles.wide-2{grid-template-columns:repeat(6,minmax(0,1fr))}.tiles.wide-2 button{grid-column:span 2}.tiles.wide-2 button:nth-last-child(-n+2){grid-column:span 3}.tiles.count-2 button{grid-column:auto!important}.tiles.count-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+label{display:block;margin:10px 0;line-height:1.35}
+input:not([type=checkbox]),select{font:inherit;width:100%;padding:12px;border:1px solid #afbdc8;border-radius:9px;background:#fff;color:var(--text)}
+input[type=checkbox]{width:24px;height:24px;accent-color:#356e60;flex:none}
+p{line-height:1.4;margin:8px 0}
+#episodeName{font-weight:bold;font-size:20px;overflow-wrap:anywhere}
+audio{width:100%;display:block;margin:12px 0}
+.actions{display:flex;gap:10px;flex-wrap:wrap}.actions>button{flex:1}
+#loadStatus,#audioStatus,#adminError{overflow-wrap:anywhere;min-height:1.2em}
+#loadStatus,#audioStatus{font-size:16px;color:#40576a}
+#adminError,#loginError{color:#a32222}
+.episode-controls{display:grid;gap:10px}
+.podcast-row{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:8px 0;margin:0;min-height:54px}
+.podcast-row label{flex:1;display:flex;align-items:center;gap:10px;margin:0;cursor:pointer;min-width:0;overflow-wrap:anywhere}
+.podcast-row .danger{padding:9px;font-size:14px;flex:none}
+summary{font-weight:bold;cursor:pointer;padding:7px 0}
+footer{text-align:center;color:#657586;font-size:12px;margin:14px 0 0}
+dialog{border:0;border-radius:16px;width:min(90%,420px);color:var(--text);padding:22px}dialog::backdrop{background:#0007}
+</style>
+</head>
+<body>
+<main id="home">
+ <header class="top"><h1 id="pageTitle">Podcast</h1><h2 id="embeddedTitle" hidden style="margin:0;flex:1">Vælg en podcast</h2><button class="logo" id="adminTrigger" type="button" aria-label="Administration: tre tryk"><img src="../vh-portal/vh-logo.png" alt="Vores Hverdag" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span hidden>VH</span></button></header>
+ <div id="tiles" class="tiles"></div>
+ <p id="empty" hidden>Der er ikke valgt nogen podcasts.</p>
+ <section class="panel" id="episodePanel" hidden>
+  <h2 id="choiceTitle">Afsnit</h2>
+  <p id="loadStatus" role="status"></p>
+  <button id="retry" type="button" hidden>Prøv igen</button>
+  <div id="episodes" class="episode-controls" hidden>
+   <label for="episode">Vælg afsnit</label>
+   <select id="episode"></select>
+   <button class="primary" id="play" type="button">▶ Afspil afsnit</button>
+  </div>
+ </section>
+ <section class="panel" id="player" hidden>
+  <p id="episodeName"></p>
+  <audio id="audio" controls preload="none"></audio>
+  <div class="actions"><button id="pause" class="primary" type="button">⏸ Pause</button><button id="stop" type="button">■ Stop</button></div>
+  <p id="audioStatus" role="status"></p>
+ </section>
+</main>
+<main id="admin" hidden>
+ <header class="top"><h1>Administration</h1></header>
+ <section class="panel">
+  <h2>Vælg podcasts</h2>
+  <div id="adminList"></div>
+  <p id="adminCount" role="status"></p>
+ </section>
+ <section class="panel">
+  <details id="addDetails"><summary>Tilføj egen podcast</summary>
+   <label>Navn<input id="customName" maxlength="80" autocomplete="off"></label>
+   <label>RSS-adresse<input id="customUrl" type="url" placeholder="https://..."></label>
+   <button id="addCustom" type="button">Tilføj podcast</button>
+  </details>
+ </section>
+ <section class="panel">
+  <label style="display:flex;align-items:center;gap:9px"><input id="nextAuto" type="checkbox"> Afspil næste afsnit automatisk</label>
+ </section>
+ <p id="adminError" role="alert"></p>
+ <div class="actions"><button class="primary" id="save" type="button">Gem og afslut</button><button id="cancel" type="button">Annuller</button></div>
+ <footer>VH – Podcast · 1.0.0</footer>
+</main>
+<dialog id="login"><form id="loginForm"><h2>Administration</h2><label>Indtast kode<input id="pin" type="password" inputmode="numeric" autocomplete="off" required></label><p id="loginError" role="alert"></p><div class="actions"><button class="primary" type="submit">Åbn</button><button id="closeLogin" type="button">Annuller</button></div></form></dialog>
 <script>
 const $=id=>document.getElementById(id);
-// I portalen står navnet og Tilbage allerede i portalens egen topbjælke.
-try{if(window.parent!==window&&parent.location.origin===location.origin&&/^\/vh-portal(?:\/|$)/.test(parent.location.pathname))$('pageTitle').hidden=true}catch{}
-
-const audio=$('audio'), direct='https://api.dr.dk/podcasts/v1/assets/urn%3Adr%3Apodcast%3Aitem%3A11802660004/f2087f580bdd4187493b0f09fe44f4eb9029e7d165c366ae1a7260f4e1cc321b.mp3';
-let list=[],playingIndex=-1,requestId=0;
+const KEY='vh-podcast-settings-v1';
+const DEFAULT_PIN='1234';
 const catalogue=[
- {name:'Ældre Sagens Hjertesager',icon:'♥',color:'#376b58',url:'https://feeds.libsyn.com/351413/rss',site:'https://hjertesager.libsyn.com/'},
- {name:'Vendepunktet',icon:'📖',color:'#507188',url:'https://brikforbrik.libsyn.com/rss',site:'https://www.aeldresagen.dk/om-os/podcast/se-alle-podcast'},
- {name:'Bag forsiden',icon:'📰',color:'#8c5735',url:'https://7ac32e10-4726-43a4-a4e0-912cf317d61c.libsyn.com/rss',site:'https://www.aeldresagen.dk/om-os/podcast/se-alle-podcast/alle-podcasts/bag-forsiden'},
- {name:'Københavnerhistorier',icon:'🏘️',color:'#655782',url:'https://feed.podbean.com/kbhhistorier/feed.xml',site:'https://kbhhistorier.podbean.com/'},
- {name:'Finder Henrik kærligheden',icon:'💛',color:'#94525b',url:'https://rss.libsyn.com/shows/478575/destinations/4066773.xml',site:'https://www.aeldresagen.dk/om-os/podcast/se-alle-podcast'}
+ {id:'hjertesager',name:'Ældre Sagens Hjertesager',icon:'♥',color:'#376b58',url:'https://feeds.libsyn.com/351413/rss'},
+ {id:'vendepunktet',name:'Vendepunktet',icon:'📖',color:'#507188',url:'https://brikforbrik.libsyn.com/rss'},
+ {id:'bagforsiden',name:'Bag forsiden',icon:'📰',color:'#8c5735',url:'https://7ac32e10-4726-43a4-a4e0-912cf317d61c.libsyn.com/rss'},
+ {id:'koebenhavn',name:'Københavnerhistorier',icon:'🏘️',color:'#655782',url:'https://feed.podbean.com/kbhhistorier/feed.xml'},
+ {id:'henrik',name:'Finder Henrik kærligheden',icon:'💛',color:'#94525b',url:'https://rss.libsyn.com/shows/478575/destinations/4066773.xml'},
+ {id:'genstart',name:'Genstart',icon:'🎙️',color:'#486c83',url:'https://api.dr.dk/podcasts/v1/feeds/genstart.xml?format=podcast'},
+ {id:'historien',name:'Kampen om historien',icon:'📜',color:'#826144',url:'https://api.dr.dk/podcasts/v1/feeds/kampen-om-historien-3.xml?format=podcast'},
+ {id:'brinkmann',name:'Brinkmanns briks',icon:'💬',color:'#6a5985',url:'https://api.dr.dk/podcasts/v1/feeds/brinkmanns-briks.xml?format=podcast'},
+ {id:'spoergsmaal',name:'Ingen dumme spørgsmål',icon:'💡',color:'#426b61',url:'https://www.omnycontent.com/d/playlist/414edbb4-4b91-4960-8650-ad4000dbc027/1ea4b534-d8fa-4976-a620-ad4800e69157/3f3433ec-8d39-4501-b0b8-ad4800e69161/podcast.rss'}
 ];
-for(const p of catalogue){
- const b=document.createElement('button'),icon=document.createElement('span');icon.textContent=p.icon;icon.setAttribute('aria-hidden','true');b.append(icon,document.createTextNode(p.name));b.style.background=p.color;b.setAttribute('aria-pressed','false');
- b.onclick=()=>{$('feed').value=p.url;$('customFeedRow').hidden=true;$('choiceTitle').textContent=p.name;for(const other of $('tiles').children)other.setAttribute('aria-pressed',String(other===b));$('sourceLink').href=p.site;$('sourceLink').hidden=true;loadFeed(p.url,p);};$('tiles').append(b);
+function httpsUrl(value,base){if(typeof value!=='string'||!value.trim())return null;try{const u=new URL(value,base);return u.protocol==='https:'&&u.hostname&&!u.username&&!u.password?u.href:null}catch{return null}}
+function normalize(raw){
+ const custom=Array.isArray(raw?.custom)?raw.custom.filter(p=>p&&typeof p.id==='string'&&p.id.startsWith('custom-')&&typeof p.name==='string'&&p.name.trim()&&httpsUrl(p.url)).map(p=>({id:p.id,name:p.name.trim().slice(0,80),icon:'🎙️',color:'#775845',url:httpsUrl(p.url)})):[];
+ const unique=custom.filter((p,i)=>custom.findIndex(x=>x.id===p.id)===i);
+ const available=new Set([...catalogue,...unique].map(p=>p.id));
+ const visible=Array.isArray(raw?.visible)?[...new Set(raw.visible.filter(id=>available.has(id)))]:catalogue.slice(0,5).map(p=>p.id);
+ return {visible,custom:unique,nextAuto:raw?.nextAuto===true};
 }
-
-function httpsUrl(value,base){try{const u=new URL(value,base);return u.protocol==='https:'?u.href:null}catch{return null}}
-function start(url,title,index=-1){const safe=httpsUrl(url);if(!safe){$('audioStatus').textContent='Angiv en gyldig HTTPS-adresse.';return}playingIndex=index;audio.pause();audio.src=safe;$('episodeName').textContent=title;$('audioStatus').textContent='Indlæser lyd…';audio.play().catch(e=>{if(e.name!=='AbortError')$('audioStatus').textContent='Kunne ikke starte: '+e.message+' Prøv afspillerens play-knap.'})}
-$('direct').onclick=()=>start(direct,'Genstart – Nyt år, nyt arbejdsliv');
-$('custom').onclick=()=>start($('directUrl').value.trim(),'Valgt lydadresse');
-$('feed').onchange=()=>{$('customFeedRow').hidden=!!$('feed').value};
-$('load').onclick=()=>{const p=catalogue.find(x=>x.url===$('feed').value);$('choiceTitle').textContent=p?.name||'Afsnit';for(const other of $('tiles').children)other.setAttribute('aria-pressed','false');loadFeed($('feed').value||$('customFeed').value.trim(),p)};
-async function loadFeed(raw,p){const url=httpsUrl(raw);if(!url){$('status').textContent='Angiv en gyldig HTTPS RSS-adresse.';return}const id=++requestId;
- $('load').disabled=true;$('sourceLink').hidden=true;$('episodes').hidden=true;$('status').textContent='Henter afsnit…';list=[];playingIndex=-1;
- const c=new AbortController(),timeout=setTimeout(()=>c.abort(),15000);
- try{const response=await fetch(url,{signal:c.signal,cache:'no-store',credentials:'omit'});if(!response.ok)throw Error('HTTP '+response.status);const xml=new DOMParser().parseFromString(await response.text(),'application/xml');if(xml.querySelector('parsererror'))throw Error('Ugyldig XML');
- const items=[...xml.querySelectorAll('item')].map(item=>{const enclosure=[...item.querySelectorAll('enclosure')].find(e=>/^audio\//i.test(e.getAttribute('type')||'')||/\.(mp3|m4a|aac|ogg)(\?|$)/i.test(e.getAttribute('url')||''));return {url:httpsUrl(enclosure?.getAttribute('url')||'',response.url),title:item.querySelector('title')?.textContent?.trim()||'Afsnit',hasEnclosure:!!enclosure}}).filter(x=>x.url&&x.hasEnclosure).slice(0,40);
- if(id!==requestId)return;if(!items.length)throw Error('Ingen åbne lydadresser fundet i RSS-feedet.');list=items;
- $('episode').replaceChildren();list.forEach((v,i)=>{const o=document.createElement('option');o.value=i;o.textContent=v.title;$('episode').append(o)});
- $('status').textContent='OK: '+list.length+' afsnit med lydadresse fundet.';$('episodes').hidden=false;
- }catch(e){if(id===requestId)$('status').textContent='Kunne ikke hente afsnitslisten. '+(e.name==='AbortError'?'Tidsgrænse overskredet.':e.message)+ ' Hvis den direkte lydtest virker, kan årsagen være browserens CORS-regler eller feedets adgang.';if(id===requestId&&p?.site&&window.parent===window){$('sourceLink').href=p.site;$('sourceLink').hidden=false}}
- finally{clearTimeout(timeout);if(id===requestId)$('load').disabled=false}}
-$('play').onclick=()=>{const i=Number($('episode').value),v=list[i];if(v)start(v.url,v.title,i)};
-audio.addEventListener('ended',()=>{if($('nextAuto').checked&&playingIndex>=0&&list[playingIndex+1]){const n=playingIndex+1;$('episode').value=n;start(list[n].url,list[n].title,n)}else $('audioStatus').textContent='Afsnittet er færdigt.'});
-audio.addEventListener('playing',()=>$('audioStatus').textContent='Afspiller lyd – test OK.');
-audio.addEventListener('waiting',()=>$('audioStatus').textContent='Venter på lyd…');
-audio.addEventListener('error',()=>$('audioStatus').textContent='Lyd kunne ikke afspilles. Fejlkode: '+(audio.error?.code||'ukendt')+'.');
-$('stop').onclick=()=>{audio.pause();audio.removeAttribute('src');audio.load();playingIndex=-1;$('episodeName').textContent='Intet afsnit valgt';$('audioStatus').textContent='Stoppet.'};
-</script></body></html>
+let settings=normalize(null);
+try{settings=normalize(JSON.parse(localStorage.getItem(KEY)))}catch{}
+const audio=$('audio');let draft=null,selected=null,list=[],playingIndex=-1,requestId=0,controller=null,taps=0,lastTap=0;
+try{if(window.parent!==window&&parent.location.origin===location.origin&&/^\/vh-portal(?:\/|$)/.test(parent.location.pathname)){$('pageTitle').hidden=true;$('embeddedTitle').hidden=false}}catch{}
+function all(s){return [...catalogue,...s.custom]}
+function render(){
+ const tiles=$('tiles'),items=all(settings).filter(p=>settings.visible.includes(p.id));tiles.replaceChildren();
+ tiles.className='tiles count-'+items.length+(items.length%2===1&&items.length>1?' last-wide':'')+(items.length>3&&items.length%3===1?' wide-1':'')+(items.length>3&&items.length%3===2?' wide-2':'');
+ $('empty').hidden=items.length>0;
+ for(const p of items){
+  const b=document.createElement('button'),icon=document.createElement('span');icon.textContent=p.icon;icon.setAttribute('aria-hidden','true');
+  b.append(icon,document.createTextNode(p.name));b.style.background=p.color;b.setAttribute('aria-pressed',String(selected?.id===p.id));b.onclick=()=>loadFeed(p);tiles.append(b);
+ }
+}
+function stopAudio(){audio.pause();audio.removeAttribute('src');audio.load();playingIndex=-1;$('player').hidden=true;$('episodeName').textContent='';$('audioStatus').textContent='';}
+function resetPlayback(){
+ requestId++;controller?.abort();controller=null;selected=null;list=[];stopAudio();$('episodePanel').hidden=true;$('episodes').hidden=true;$('retry').hidden=true;$('loadStatus').textContent='';
+}
+async function loadFeed(p){
+ if(!settings.visible.includes(p.id))return;
+ const url=httpsUrl(p.url);if(!url)return;
+ const id=++requestId;controller?.abort();const c=new AbortController();controller=c;
+ stopAudio();selected=p;list=[];render();$('episodePanel').hidden=false;$('choiceTitle').textContent=p.name;$('episodes').hidden=true;$('retry').hidden=true;$('loadStatus').textContent='Henter afsnit…';
+ $('episodePanel').scrollIntoView({block:'nearest'});
+ const timeout=setTimeout(()=>c.abort(),15000);
+ try{
+  const response=await fetch(url,{signal:c.signal,cache:'no-store',credentials:'omit'});
+  if(!response.ok)throw Error('HTTP '+response.status);
+  const xml=new DOMParser().parseFromString(await response.text(),'application/xml');if(xml.querySelector('parsererror'))throw Error('Ugyldig XML');
+  const items=[...xml.querySelectorAll('item')].map(item=>{
+   const enclosure=[...item.querySelectorAll('enclosure')].find(e=>/^audio\//i.test(e.getAttribute('type')||'')||/\.(mp3|m4a|aac|ogg)(\?|$)/i.test(e.getAttribute('url')||''));
+   return {url:httpsUrl(enclosure?.getAttribute('url'),response.url||url),title:item.querySelector('title')?.textContent?.trim()||'Afsnit'};
+  }).filter(x=>x.url).slice(0,100);
+  if(id!==requestId)return;if(!items.length)throw Error('Ingen afsnit');
+  list=items;$('episode').replaceChildren();list.forEach((v,i)=>{const o=document.createElement('option');o.value=i;o.textContent=v.title;$('episode').append(o)});
+  $('loadStatus').textContent='';$('episodes').hidden=false;
+ }catch(e){if(id===requestId){$('loadStatus').textContent='Kunne ikke hente afsnit. Prøv igen om lidt.';$('retry').hidden=false}}
+ finally{clearTimeout(timeout);if(controller===c)controller=null}
+}
+function start(v,index){
+ const url=httpsUrl(v?.url);if(!url)return;
+ audio.pause();playingIndex=index;audio.src=url;$('episodeName').textContent=v.title;$('audioStatus').textContent='Indlæser lyd…';$('player').hidden=false;
+ audio.play().catch(e=>{if(e.name!=='AbortError'&&playingIndex===index)$('audioStatus').textContent='Tryk på Afspil for at starte lyden.'});
+ $('player').scrollIntoView({block:'nearest'});
+}
+$('retry').onclick=()=>{if(selected)loadFeed(selected)};
+$('play').onclick=()=>{const i=Number($('episode').value);if(list[i])start(list[i],i)};
+$('pause').onclick=()=>{if(audio.paused)audio.play().catch(()=>$('audioStatus').textContent='Kunne ikke starte lyden.');else audio.pause()};
+$('stop').onclick=stopAudio;
+function playbackLabel(){$('pause').textContent=audio.paused?'▶ Afspil':'⏸ Pause'}
+audio.addEventListener('play',playbackLabel);audio.addEventListener('pause',playbackLabel);
+audio.addEventListener('playing',()=>{$('audioStatus').textContent='';playbackLabel()});
+audio.addEventListener('waiting',()=>{if(!$('player').hidden)$('audioStatus').textContent='Venter på lyd…'});
+audio.addEventListener('error',()=>{if(!$('player').hidden)$('audioStatus').textContent='Lyden kunne ikke afspilles. Prøv et andet afsnit.'});
+audio.addEventListener('ended',()=>{if(settings.nextAuto&&playingIndex>=0&&list[playingIndex+1]){const n=playingIndex+1;$('episode').value=n;start(list[n],n)}else{$('audioStatus').textContent='Afsnittet er færdigt.';playbackLabel()}});
+// Administration åbnes med tre tryk på VH-logoet.
+$('adminTrigger').onclick=()=>{const now=Date.now();taps=now-lastTap<850?taps+1:1;lastTap=now;if(taps===3){taps=0;$('pin').value='';$('loginError').textContent='';$('login').showModal()}};
+$('closeLogin').onclick=()=>$('login').close();
+$('loginForm').onsubmit=e=>{e.preventDefault();if($('pin').value!==DEFAULT_PIN){$('loginError').textContent='Forkert kode';return}$('login').close();openAdmin()};
+function openAdmin(){resetPlayback();draft=normalize(settings);$('nextAuto').checked=draft.nextAuto;$('addDetails').open=false;$('customName').value='';$('customUrl').value='';$('adminError').textContent='';$('home').hidden=true;$('admin').hidden=false;renderAdmin()}
+function adminCount(){$('adminCount').textContent=draft.visible.length+' podcast'+(draft.visible.length===1?'':'s')+' valgt.'}
+function renderAdmin(){
+ const root=$('adminList');root.replaceChildren();
+ for(const p of all(draft)){
+  const row=document.createElement('div'),lab=document.createElement('label'),check=document.createElement('input');row.className='podcast-row';check.type='checkbox';check.checked=draft.visible.includes(p.id);
+  check.onchange=()=>{draft.visible=check.checked?[...new Set([...draft.visible,p.id])]:draft.visible.filter(x=>x!==p.id);adminCount()};
+  lab.append(check,document.createTextNode(p.icon+' '+p.name));row.append(lab);
+  if(p.id.startsWith('custom-')){const del=document.createElement('button');del.type='button';del.className='danger';del.textContent='Slet';del.onclick=()=>{draft.custom=draft.custom.filter(x=>x.id!==p.id);draft.visible=draft.visible.filter(x=>x!==p.id);renderAdmin()};row.append(del)}
+  root.append(row);
+ }
+ adminCount();
+}
+$('addCustom').onclick=()=>{
+ const name=$('customName').value.trim(),url=httpsUrl($('customUrl').value.trim());
+ if(!name||!url){$('adminError').textContent='Indtast et navn og en gyldig HTTPS RSS-adresse.';return}
+ if(all(draft).some(p=>httpsUrl(p.url)===url)){$('adminError').textContent='Denne podcast findes allerede i listen.';return}
+ const id='custom-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
+ draft.custom.push({id,name:name.slice(0,80),url,icon:'🎙️',color:'#775845'});draft.visible.push(id);$('customName').value='';$('customUrl').value='';$('adminError').textContent='';renderAdmin();
+};
+function exitAdmin(){$('admin').hidden=true;$('home').hidden=false;draft=null;render()}
+$('save').onclick=()=>{draft.nextAuto=$('nextAuto').checked;try{const next=normalize(draft);localStorage.setItem(KEY,JSON.stringify(next));settings=next;exitAdmin()}catch{$('adminError').textContent='Kunne ikke gemme indstillinger. Prøv igen.'}};
+$('cancel').onclick=exitAdmin;
+render();
+</script>
+</body></html>
