@@ -47,8 +47,52 @@ summary{font-weight:bold;cursor:pointer;padding:7px 0}
 footer{text-align:center;color:#657586;font-size:12px;margin:14px 0 0}
 dialog{border:0;border-radius:16px;width:min(90%,420px);color:var(--text);padding:22px}dialog::backdrop{background:#0007}
 </style>
-</head>
+<style>
+.vh-color-editor{margin:12px 0;color:#203040}
+.vh-color-label{font-weight:700;margin-bottom:8px}
+.vh-color-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.vh-color-editor .vh-color-choice{box-sizing:border-box;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;min-width:0;min-height:76px;margin:0;padding:7px 3px;border:2px solid #c6d0d6;border-radius:12px;background:#fff;color:#203040;font:600 15px/1.2 system-ui,sans-serif;text-align:center;cursor:pointer}
+.vh-color-choice[aria-pressed=true],.vh-color-choice[data-selected=true]{border:3px solid #21834e;padding:6px 2px;box-shadow:0 0 0 1px #21834e}
+.vh-color-swatch{display:block;width:90%;height:28px;border:1px solid #aeb8bf;border-radius:6px}
+.vh-color-white{background:#fff}.vh-color-black{background:#000}.vh-color-custom{background:linear-gradient(90deg,#f36c6c,#f4d15d,#58c783,#54a5d9,#9675dc,#ea87b0)}
+.vh-color-editor input[type=color]{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
+.vh-color-choice:focus-within,.vh-color-choice:focus-visible{outline:3px solid #2469a8;outline-offset:2px}
+.vh-color-editor .vh-color-reset{margin:7px 0 0;padding:6px 4px;min-height:38px;border:0;background:transparent;color:#2469a8;font:600 14px system-ui,sans-serif;text-decoration:underline}
+.vh-color-editor .vh-color-current{display:flex;align-items:center;gap:8px;margin:8px 0 0;font:14px system-ui,sans-serif}
+.vh-color-current .vh-preview{width:24px;height:24px;border:1px solid #aeb8bf;border-radius:5px}
+
+#admin .vh-view-settings{padding:10px 12px;margin:12px 0;border:1px solid #c6d0d6;border-radius:12px;background:#f5f7f9;color:#203040}
+#admin .vh-view-settings summary{font:700 18px system-ui,sans-serif;cursor:pointer;padding:7px 0}
+#admin .vh-view-settings label.vh-direction-label{display:block;margin:10px 0 4px;padding:0;font:600 16px system-ui,sans-serif}
+#admin .vh-view-settings select{width:100%;min-height:44px;background:white;color:#203040;border:1px solid #aeb8bf;border-radius:8px;padding:8px;font:inherit}
+#admin .vh-view-hint{font:14px/1.4 system-ui,sans-serif;color:#526778;margin:5px 0 10px}
+#admin .vh-color-editor .vh-color-choice{font:600 15px/1.2 system-ui,sans-serif;padding:7px 3px;margin:0;line-height:1.2}
+#admin .vh-color-editor .vh-color-choice[aria-pressed=true],#admin .vh-color-editor .vh-color-choice[data-selected=true]{padding:6px 2px}
+#admin .vh-color-editor .vh-color-reset{padding:6px 4px;margin:7px 0 0;font:600 14px system-ui,sans-serif;background:transparent;color:#2469a8}
+
+
+#admin .vh-color-editor .vh-color-choice{background:#fff;color:#203040;display:flex;margin:0}
+#admin .vh-color-editor input[type=color]{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0}
+#admin .vh-color-editor .vh-color-reset{background:transparent;color:#2469a8;margin:7px 0 0;border:0;box-shadow:none}
+#admin .vh-view-settings .vh-save-view{width:100%;min-height:44px;background:#246b8e;color:white;font:700 16px system-ui,sans-serif;border:0;border-radius:10px;padding:10px;margin:12px 0 0;box-shadow:none}
+#admin .vh-view-result{font:14px/1.3 system-ui,sans-serif;color:#203040;margin:7px 0 0;min-height:1em}
+#admin .vh-view-result:empty{display:none}
+
+:root[data-vh-custom-background="true"] body{background:var(--vh-view-bg)}
+:root[data-vh-custom-background="true"] #home>.top,
+:root[data-vh-custom-background="true"] #empty{color:var(--vh-view-fg)}
+#admin{background:#f0f4f8;color:#203040}
+.vh-connected #home>.top{display:none}
+.vh-connected body:has(#admin:not([hidden])) #sharedHeader{display:none}
+#sharedHeader{width:100%;min-width:0}
+#sharedHeader .vh-shared-header h1{padding:0;min-height:0;white-space:normal}
+#sharedHeader .vh-shared-header button{min-width:0;box-shadow:none}
+#sharedHeader .vh-shared-header{padding-top:max(8px,env(safe-area-inset-top))}
+#admin .vh-color-editor .vh-color-choice[aria-pressed=true],#admin .vh-color-editor .vh-color-choice[data-selected=true]{border:3px solid #21834e;padding:6px 2px;box-shadow:0 0 0 1px #21834e}
+
+</style><link rel="stylesheet" href="../vh-faelles/vh-header.css"><script src="../vh-faelles/vh-header.js"></script></head>
 <body>
+<div id="sharedHeader"></div>
 <main id="home">
  <header class="top"><h1 id="pageTitle">Podcast</h1><h2 id="embeddedTitle" hidden style="margin:0;flex:1">Vælg en podcast</h2><button class="logo" id="adminTrigger" type="button" aria-label="Administration: tre tryk"><img src="../vh-portal/vh-logo.png" alt="Vores Hverdag" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span hidden>VH</span></button></header>
  <div id="tiles" class="tiles"></div>
@@ -71,7 +115,15 @@ dialog{border:0;border-radius:16px;width:min(90%,420px);color:var(--text);paddin
  </section>
 </main>
 <main id="admin" hidden>
- <header class="top"><h1>Administration</h1></header>
+ <header class="top"><h1>Administration</h1></header><details class="vh-view-settings" id="vhViewDetails"><summary>Visningsindstillinger</summary>
+<label class="vh-direction-label" for="vhViewDirection">Skærmretning</label>
+<select id="vhViewDirection"><option value="default">Standard (enhedsafhængig)</option><option value="portrait">Lodret</option><option value="landscape">Vandret</option></select>
+<p class="vh-view-hint" id="vhViewHint">Skærmretningen synkroniseres med Vores Hverdag.</p>
+<div class="vh-color-editor" id="viewColor"><div class="vh-color-label">Baggrundsfarve</div><div class="vh-color-choices" role="group" aria-label="Baggrundsfarve">
+<button type="button" class="vh-color-choice" data-color="#ffffff" aria-pressed="false"><span class="vh-color-swatch vh-color-white"></span>Hvid</button>
+<button type="button" class="vh-color-choice" data-color="#000000" aria-pressed="false"><span class="vh-color-swatch vh-color-black"></span>Sort</button>
+<label class="vh-color-choice vh-palette"><span class="vh-color-swatch vh-color-custom"></span>Vælg farve<input type="color" id="viewColorInput" aria-label="Vælg en valgfri baggrundsfarve"></label>
+</div><div class="vh-color-current"><span class="vh-preview"></span><span class="vh-current-text"></span></div><button type="button" class="vh-color-reset">Gendan standardbaggrund</button></div></details>
  <section class="panel">
   <h2>Vælg podcasts</h2>
   <div id="adminList"></div>
@@ -89,10 +141,83 @@ dialog{border:0;border-radius:16px;width:min(90%,420px);color:var(--text);paddin
  </section>
  <p id="adminError" role="alert"></p>
  <div class="actions"><button class="primary" id="save" type="button">Gem og afslut</button><button id="cancel" type="button">Annuller</button></div>
- <footer>VH – Podcast · 1.0.0</footer>
+ <footer>VH – Podcast · 1.0.1</footer>
 </main>
 <dialog id="login"><form id="loginForm"><h2>Administration</h2><label>Indtast kode<input id="pin" type="password" inputmode="numeric" autocomplete="off" required></label><p id="loginError" role="alert"></p><div class="actions"><button class="primary" type="submit">Åbn</button><button id="closeLogin" type="button">Annuller</button></div></form></dialog>
 <script>
+function vhValidColor(value){return typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value)}
+function vhColorEditor(root,initial,defaultColor){
+ const input=root.querySelector('input[type=color]');
+ const buttons=[...root.querySelectorAll('button[data-color]')];
+ const palette=root.querySelector('.vh-palette'),preview=root.querySelector('.vh-preview'),label=root.querySelector('.vh-current-text');
+ function set(value){
+  value=vhValidColor(value)?value.toLowerCase():'';
+  root.dataset.value=value;
+  input.value=value||defaultColor;
+  for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.color===value));
+  palette.dataset.selected=String(!!value&&!buttons.some(b=>b.dataset.color===value));
+  preview.style.backgroundColor=value||defaultColor;
+  label.textContent=value==='#ffffff'?'Hvid':value==='#000000'?'Sort':value?'Valgt farve':'Standardbaggrund';
+ }
+ for(const b of buttons)b.onclick=()=>set(b.dataset.color);
+ input.oninput=input.onchange=()=>set(input.value);
+ const reset=root.querySelector('.vh-color-reset');if(reset)reset.onclick=()=>set('');
+ set(initial);
+}
+
+const VH_VIEW_ID='podcast', VH_VIEW_DEFAULT='#f0f4f8', VH_VIEW_PORTAL_KEY='aes-portal-settings-v1',
+ VH_VIEW_LOCAL_KEY='vh-view-local-v1:'+VH_VIEW_ID;
+function vhViewOrientation(v){return ['default','portrait','landscape'].includes(v)?v:'default'}
+function vhViewRecord(){
+ try{
+  const portal=JSON.parse(localStorage.getItem(VH_VIEW_PORTAL_KEY));
+  const app=Array.isArray(portal?.apps)?portal.apps.find(a=>{
+   try{const u=new URL(a.url,location.href);return u.origin===location.origin&&u.pathname.split('/')[1]==='vh-'+VH_VIEW_ID}catch{return false}
+  }):null;
+  if(app)return {portal,app};
+ }catch{}
+ return null;
+}
+function vhReadView(){
+ let saved=vhViewRecord()?.app;
+ if(!saved)try{saved=JSON.parse(localStorage.getItem(VH_VIEW_LOCAL_KEY))}catch{}
+ return {orientation:vhViewOrientation(saved?.orientation),background:vhValidColor(saved?.background)?saved.background.toLowerCase():''};
+}
+function vhViewPaint(){
+ const view=vhReadView(),root=document.documentElement;
+ const color=view.background||VH_VIEW_DEFAULT;
+ const rgb=color.slice(1).match(/../g).map(x=>parseInt(x,16));
+ // WCAG relative luminance: choose black/dark or white with stronger contrast.
+ const lin=rgb.map(n=>{n/=255;return n<=.04045?n/12.92:Math.pow((n+.055)/1.055,2.4)});
+ const lum=lin[0]*.2126+lin[1]*.7152+lin[2]*.0722;
+ root.style.setProperty('--vh-view-bg',color);
+ root.style.setProperty('--vh-view-fg',view.background?(lum>.179?'#000000':'#ffffff'):'#203040');
+ root.dataset.vhCustomBackground=view.background?'true':'false';
+}
+function vhViewOpen(){
+ const v=vhReadView();
+ document.getElementById('vhViewDetails').open=false;
+ document.getElementById('vhViewDirection').value=v.orientation;
+ document.getElementById('vhViewHint').textContent=window.parent===window?
+ 'Retningen gælder, når appen åbnes fra Vores Hverdag. Ved direkte åbning følger appen enhedens skærmretning.':
+ 'Skærmretningen synkroniseres med portalens samlede oversigt.';
+ vhColorEditor(document.getElementById('viewColor'),v.background,VH_VIEW_DEFAULT);
+}
+function vhViewSave(){
+ const view={orientation:vhViewOrientation(document.getElementById('vhViewDirection').value),background:document.getElementById('viewColor').dataset.value||''};
+ const record=vhViewRecord();
+ if(record){
+  record.app.orientation=view.orientation;
+  if(vhValidColor(view.background))record.app.background=view.background;else delete record.app.background;
+  localStorage.setItem(VH_VIEW_PORTAL_KEY,JSON.stringify(record.portal));
+ }else localStorage.setItem(VH_VIEW_LOCAL_KEY,JSON.stringify(view));
+ vhViewPaint();
+ if(window.parent!==window)window.parent.postMessage({type:'VH_VIEW_CHANGED'},location.origin);
+}
+vhViewPaint();
+window.addEventListener('storage',e=>{if(e.key===VH_VIEW_PORTAL_KEY||e.key===VH_VIEW_LOCAL_KEY)vhViewPaint()});
+
+
 const $=id=>document.getElementById(id);
 const KEY='vh-podcast-settings-v1';
 const DEFAULT_PIN='1234';
@@ -171,10 +296,11 @@ audio.addEventListener('waiting',()=>{if(!$('player').hidden)$('audioStatus').te
 audio.addEventListener('error',()=>{if(!$('player').hidden)$('audioStatus').textContent='Lyden kunne ikke afspilles. Prøv et andet afsnit.'});
 audio.addEventListener('ended',()=>{if(settings.nextAuto&&playingIndex>=0&&list[playingIndex+1]){const n=playingIndex+1;$('episode').value=n;start(list[n],n)}else{$('audioStatus').textContent='Afsnittet er færdigt.';playbackLabel()}});
 // Administration åbnes med tre tryk på VH-logoet.
-$('adminTrigger').onclick=()=>{const now=Date.now();taps=now-lastTap<850?taps+1:1;lastTap=now;if(taps===3){taps=0;$('pin').value='';$('loginError').textContent='';$('login').showModal()}};
+function requestAdmin(){if(!$('admin').hidden||$('login').open)return;$('pin').value='';$('loginError').textContent='';$('login').showModal()}
+$('adminTrigger').onclick=()=>{const now=Date.now();taps=now-lastTap<850?taps+1:1;lastTap=now;if(taps===3){taps=0;requestAdmin()}};
 $('closeLogin').onclick=()=>$('login').close();
 $('loginForm').onsubmit=e=>{e.preventDefault();if($('pin').value!==DEFAULT_PIN){$('loginError').textContent='Forkert kode';return}$('login').close();openAdmin()};
-function openAdmin(){resetPlayback();draft=normalize(settings);$('nextAuto').checked=draft.nextAuto;$('addDetails').open=false;$('customName').value='';$('customUrl').value='';$('adminError').textContent='';$('home').hidden=true;$('admin').hidden=false;renderAdmin()}
+function openAdmin(){resetPlayback();vhViewOpen();draft=normalize(settings);$('nextAuto').checked=draft.nextAuto;$('addDetails').open=false;$('customName').value='';$('customUrl').value='';$('adminError').textContent='';$('home').hidden=true;$('admin').hidden=false;renderAdmin()}
 function adminCount(){$('adminCount').textContent=draft.visible.length+' podcast'+(draft.visible.length===1?'':'s')+' valgt.'}
 function renderAdmin(){
  const root=$('adminList');root.replaceChildren();
@@ -195,8 +321,16 @@ $('addCustom').onclick=()=>{
  draft.custom.push({id,name:name.slice(0,80),url,icon:'🎙️',color:'#775845'});draft.visible.push(id);$('customName').value='';$('customUrl').value='';$('adminError').textContent='';renderAdmin();
 };
 function exitAdmin(){$('admin').hidden=true;$('home').hidden=false;draft=null;render()}
-$('save').onclick=()=>{draft.nextAuto=$('nextAuto').checked;try{const next=normalize(draft);localStorage.setItem(KEY,JSON.stringify(next));settings=next;exitAdmin()}catch{$('adminError').textContent='Kunne ikke gemme indstillinger. Prøv igen.'}};
+$('save').onclick=()=>{draft.nextAuto=$('nextAuto').checked;try{const next=normalize(draft);localStorage.setItem(KEY,JSON.stringify(next));vhViewSave();settings=next;exitAdmin()}catch{$('adminError').textContent='Kunne ikke gemme indstillinger. Prøv igen.'}};
 $('cancel').onclick=exitAdmin;
+const vhPodcastEmbedded=window.parent!==window;
+function vhPodcastBack(){resetPlayback();if(vhPodcastEmbedded)parent.postMessage({type:'VH_BACK'},location.origin);else if(history.length>1)history.back()}
+try{if(window.VHHeader){
+ VHHeader.mount($('sharedHeader'),{title:'Podcast',logoUrl:'../vh-faelles/vh-logo.png',onAdmin:requestAdmin,onBack:vhPodcastEmbedded?vhPodcastBack:undefined});
+ document.documentElement.classList.add('vh-connected');
+ if(vhPodcastEmbedded)parent.postMessage({type:'VH_HEADER_READY'},location.origin);
+}}catch(e){document.documentElement.classList.remove('vh-connected');$('sharedHeader').replaceChildren()}
+window.addEventListener('pagehide',resetPlayback);
 render();
 </script>
 </body></html>
